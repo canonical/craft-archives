@@ -45,7 +45,7 @@ def test_is_on_old_releases_real_ubuntu(distro_name: str, expected):
     ("distro_name", "archive_url", "retries", "expected"),
     [
         ("jessie", "http://archive.debian.org/debian-archive/debian/", 3, True),
-        ("blorp", "http://canonical.com/", 0, False),
+        ("blorp", "http://canonical.com/", 3, False),
     ],
 )
 def test_is_on_old_releases_custom(

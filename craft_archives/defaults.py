@@ -23,9 +23,11 @@ import logging
 import pathlib
 import textwrap
 import time
+from http.client import HTTPException
 from typing import TYPE_CHECKING, Literal, cast
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import HTTPError, urlopen
+from urllib.request import urlopen
 
 import pydantic
 from debian._deb822_repro import parse_deb822_file
@@ -160,7 +162,7 @@ def _is_on_old_releases(
     if not complete_url.startswith("http"):
         raise RuntimeError("Don't know how to handle non-HTTP archives")
     try:
-        response = cast("HTTPResponse", urlopen(complete_url))  # noqa: S310
+        response = cast("HTTPResponse", urlopen(complete_url, timeout=15))  # noqa: S310
     except HTTPError as exc:
         if not exc.status:  # Non-HTTP error.
             raise
@@ -170,6 +172,13 @@ def _is_on_old_releases(
             < http.HTTPStatus.INTERNAL_SERVER_ERROR
         ):
             return False
+        if retries > 0:
+            time.sleep(5 / retries)
+            return _is_on_old_releases(
+                distro_name, archive_url=archive_url, retries=retries - 1
+            )
+        raise
+    except (URLError, TimeoutError, HTTPException, OSError):
         if retries > 0:
             time.sleep(5 / retries)
             return _is_on_old_releases(
