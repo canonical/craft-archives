@@ -23,7 +23,7 @@ dependencies = [
   "lazr.uri>=1.0.6",
   "overrides>=6.0",
   "pydantic~=2.7",
-  "python-debian==1.1.1",
+  "python-debian==1.2.0",
 ]
 dynamic = ["version"]
 
